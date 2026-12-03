@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>#1777 运行输入冻结 · 对话澄清</title>
+<style>body{font:13px/1.5 -apple-system,"PingFang SC",sans-serif;margin:0;background:#f5f6f8;color:#1f2329}
+.card{background:#fff;border:1px solid #e5e6eb;border-radius:8px;padding:12px 16px;margin:16px}
+h3{margin:0 0 4px;font-size:13px}.sub{color:#646a73;font-size:12px;margin-bottom:8px}
+pre{background:#fafbfc;border:1px solid #eef0f3;border-radius:6px;padding:10px;font-size:12px;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace}
+.k{font-family:ui-monospace,Menlo,monospace;background:#f2f3f5;padding:0 4px;border-radius:3px}
+.ok{color:#1a7f37;font-weight:600}
+</style></head><body>
+<div class="card"><h3>runs.input（SOP 运行冻结输入）· PR #1777 构建</h3>
+<div class="sub">本机私有部署 · 需求 issue-1796307097065097568 · 派发时 body.clarification 携带对话中确认的澄清 · 2026-12-03 22:11 (UTC+8)</div>
+<pre>1777 clarification 5
+
+需要给导出功能加 CSV 支持
+
+需求身份（平台权威，禁止忽略）：
+- 平台工作项：issue-1796307097065097568
+- 来源：本地
+- 外部 ID：无
+
+<span class="ok">Clarification agreed with the user in the AI workspace conversation (the user's answers are part of the requirement; do not ask them again):
+Q: CSV 分隔符与编码？
+A: 用逗号分隔、UTF-8 带 BOM。
+Q: 只导出当前筛选结果吗？
+A: 是，只导出当前筛选出的行。</span>
+
+Repository context (frozen): ...
+</pre>
+</div>
+<div class="card"><h3>executionContext.clarificationInput</h3>
+<pre><span class="ok">{"status": "included", "revision": "ca9c6e423e03", "source": "conversation"}</span></pre>
+<p class="sub">对照基线 5d71907：需求澄清状态为 needs_user 时同一派发得到 <span class="k">{"status":"not_ready"}</span>，运行输入不含任何澄清内容，对话里确认的答复完全丢失。前端 approvals.js / issue-drawer.js 在 <span class="k">source === "conversation"</span> 时显示「本次运行已携带对话中确认的澄清结论与答复 / 含对话中确认的澄清结论与答复」，其余情况保持原文案。</p>
+</div></body></html>

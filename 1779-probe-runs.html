@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>#1779 未推送改动守卫 · 实测矩阵</title>
+<style>body{font:13px/1.5 -apple-system,"PingFang SC",sans-serif;margin:0;background:#f5f6f8;color:#1f2329}
+.card{background:#fff;border:1px solid #e5e6eb;border-radius:8px;padding:12px 16px;margin:16px}
+h3{margin:0 0 4px;font-size:13px}.sub{color:#646a73;font-size:12px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #eef0f3;padding:5px 7px;text-align:left;font-size:12px;vertical-align:top}
+th{background:#fafbfc}
+.bad{color:#c62828;font-weight:600}.ok{color:#1a7f37;font-weight:600}.wa{color:#b26a00;font-weight:600}
+code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+</style></head><body><div class="card">
+<h3>PR #1779「仓库仍有未推送改动时 LOOP 不判成功」· 本机私有部署实测</h3>
+<div class="sub">5d71907 + PR 1779 构建 · bwrap 透传 shim（容器内不能建 namespace）· 测试仓库 Robert0622/lf-cr-probe-1203（私有库，不对 Tencent/LoopForge 部署）· 2026-12-03</div>
+<table>
+<tr><th>场景</th><th>期望</th><th>实测（PR 构建）</th><th>结论</th></tr>
+<tr><td>① 工作区无仓库绑定，命令节点写出未跟踪文件 <code>fix-plan.md</code>/<code>app.txt</code></td><td>停下等人工确认</td><td>run 直接 <code>succeeded</code>（连跑 4 次）</td><td class="bad">✗ 不触发</td></tr>
+<tr><td>② 绑定仓库，命令节点改文件但不提交</td><td>停下等人工确认</td><td>run 直接 <code>succeeded</code></td><td class="bad">✗ 不触发</td></tr>
+<tr><td>③ Agent 节点写文件、提交并 push</td><td>不回看，直接成功</td><td><code>succeeded</code>，远端分支确有提交</td><td class="ok">✓</td></tr>
+<tr><td>④ Agent push 后，下一命令节点修改<b>已跟踪</b>文件 <code>notes.md</code> 未提交</td><td>停下等人工确认</td><td><code>succeeded</code>，未提交改动未提示</td><td class="bad">✗ 不触发</td></tr>
+<tr><td>⑤ 命令节点先提交并 push，随后节点 <code>git reset --hard HEAD~1</code> 再改文件</td><td>停下（提交已丢失、改动未推）</td><td><code>succeeded</code></td><td class="bad">✗ 不触发</td></tr>
+<tr><td>⑥ 命令节点提交 + push</td><td>直接成功</td><td><code>succeeded</code>，远端有提交</td><td class="ok">✓</td></tr>
+<tr><td>⑦ Agent 节点更新<b>未跟踪</b>文件 <code>notes.md</code>，但远程同名分支已有旧版本</td><td>停下（新版内容未推送）</td><td><code>succeeded</code>，新提交从未推送</td><td class="bad">✗ 漏检</td></tr>
+</table>
+<p class="sub">调试日志（临时插桩）显示守卫被调用，但 <code>RepositoryContexts()</code> 为空、<code>Repository.WorkspaceDir=&quot;probe&quot;</code>：场景 ② 的 <code>change</code>/<code>verify</code> 节点在 workspace 根目录改了 <code>app.txt</code>，<code>probe/</code> 里的 checkout 没动，所以守卫看不到改动；基线 5d71907 下相同流程也没有任何「未推送改动」提示（这是本 PR 要解决的问题）。</p>
+<p class="sub">单元测试：<code>TestUnpushedWork</code> 通过；依赖 bwrap 的既有用例（<code>TestRepositoryPatchIsFrozen…</code>、<code>TestSingleRepositoryKeepsDeliverables…</code>）在本机因 bwrap 环境失败，与基线一致，不作为本 PR 的判定依据。</p>
+</div></body></html>
