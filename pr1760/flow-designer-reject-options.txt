@@ -1,0 +1,3 @@
+flow designer: review gate reject-target dropdown
+options offered: ["","plan"]
+connect review -> deliver (downstream, reject): false
